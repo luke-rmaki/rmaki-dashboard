@@ -1,0 +1,27 @@
+{
+	"transport": "stdio",
+	"tool_names": [
+		"calendar.read_events",
+		"twos.read_tasks",
+		"twos.create_task",
+		"twos.update_task",
+		"twos.set_reminder",
+		"twos.remove_reminder"
+	],
+	"read_limits": {
+		"calendar_max_days": 31,
+		"calendar_max_results": 100,
+		"twos_max_results": 100
+	},
+	"required_result_metadata": ["source", "freshness"],
+	"prohibited_capabilities": [
+		"calendar.create",
+		"calendar.update",
+		"calendar.delete",
+		"twos.delete",
+		"database.sql",
+		"credentials.read",
+		"push_subscriptions.read",
+		"filesystem.read"
+	]
+}

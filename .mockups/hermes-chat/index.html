@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Hermes dashboard chat mockup</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--background: #f4f6f8;
+				--surface: #ffffff;
+				--muted: #e9eef3;
+				--text: #17212b;
+				--text-muted: #52606d;
+				--border: #c9d3dd;
+				--accent: #0b6bcb;
+				--accent-strong: #084f96;
+				--accent-muted: #dcecff;
+				--warning: #8a5a00;
+				--warning-muted: #fff1cc;
+				--focus: #005fcc;
+				--font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+				--mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+				--xs: 0.75rem;
+				--sm: 0.875rem;
+				--md: 1rem;
+				--lg: 1.25rem;
+				--xl: 1.75rem;
+				--s1: 0.25rem;
+				--s2: 0.5rem;
+				--s3: 0.75rem;
+				--s4: 1rem;
+				--s5: 1.5rem;
+				--s6: 2rem;
+				--control: 2.75rem;
+				--rail: 15rem;
+				--content: 72rem;
+				--message: 48rem;
+				--border-size: 0.0625rem;
+				--r1: 0.375rem;
+				--r2: 0.75rem;
+				--shadow: 0 0.125rem 0.5rem rgb(23 33 43 / 12%);
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--background: #101820;
+					--surface: #17232e;
+					--muted: #22313e;
+					--text: #f2f5f7;
+					--text-muted: #b8c3cc;
+					--border: #3d4d5a;
+					--accent: #69aef5;
+					--accent-strong: #9ac8f7;
+					--accent-muted: #173b5f;
+					--warning: #e7b654;
+					--warning-muted: #44330f;
+					--focus: #9ac8f7;
+					--shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 32%);
+				}
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				min-height: 100vh;
+				background: var(--background);
+				color: var(--text);
+				font-family: var(--font);
+				font-size: var(--md);
+				line-height: 1.5;
+			}
+			button,
+			textarea {
+				font: inherit;
+			}
+			button,
+			textarea {
+				min-height: var(--control);
+			}
+			button {
+				border: var(--border-size) solid var(--border);
+				border-radius: var(--r1);
+				background: var(--surface);
+				color: var(--text);
+				padding: var(--s2) var(--s4);
+				font-weight: 600;
+			}
+			button.primary {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: var(--surface);
+			}
+			button:disabled,
+			textarea:disabled {
+				background: var(--muted);
+				color: var(--text-muted);
+				cursor: not-allowed;
+			}
+			:focus-visible {
+				outline: 0.1875rem solid var(--focus);
+				outline-offset: var(--s1);
+			}
+			.shell {
+				min-height: 100vh;
+				display: grid;
+				grid-template-columns: var(--rail) minmax(0, 1fr);
+				max-width: var(--content);
+				margin: 0 auto;
+			}
+			.rail {
+				background: var(--surface);
+				border-right: var(--border-size) solid var(--border);
+				padding: var(--s4);
+				display: flex;
+				flex-direction: column;
+				gap: var(--s5);
+			}
+			.brand {
+				font-size: var(--lg);
+				font-weight: 700;
+			}
+			.connection {
+				color: var(--text-muted);
+				font-size: var(--sm);
+			}
+			.primary-nav,
+			.sessions {
+				display: grid;
+				gap: var(--s2);
+			}
+			.nav-item,
+			.session {
+				display: block;
+				min-height: var(--control);
+				padding: var(--s3);
+				border-radius: var(--r1);
+				color: var(--text);
+				text-decoration: none;
+			}
+			.nav-item[aria-current='page'],
+			.session[aria-current='true'] {
+				background: var(--accent-muted);
+				color: var(--accent-strong);
+				font-weight: 600;
+			}
+			.section-label {
+				font-size: var(--xs);
+				color: var(--text-muted);
+				font-weight: 600;
+			}
+			.session small {
+				display: block;
+				color: var(--text-muted);
+			}
+			.main {
+				min-width: 0;
+				display: grid;
+				grid-template-rows: auto minmax(0, 1fr) auto;
+				height: 100vh;
+			}
+			.topbar {
+				background: var(--surface);
+				border-bottom: var(--border-size) solid var(--border);
+				padding: var(--s3) var(--s5);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: var(--s3);
+			}
+			h1 {
+				margin: 0;
+				font-size: var(--lg);
+				line-height: 1.2;
+			}
+			.status {
+				color: var(--text-muted);
+				font-size: var(--sm);
+			}
+			.timeline {
+				overflow: auto;
+				padding: var(--s5);
+				display: flex;
+				flex-direction: column;
+				gap: var(--s5);
+			}
+			.message {
+				width: 100%;
+				max-width: var(--message);
+			}
+			.message.user {
+				align-self: flex-end;
+				background: var(--accent-muted);
+				border-radius: var(--r2);
+				padding: var(--s4);
+			}
+			.message.assistant {
+				align-self: flex-start;
+			}
+			.role {
+				font-size: var(--xs);
+				color: var(--text-muted);
+				font-weight: 600;
+				margin-bottom: var(--s1);
+			}
+			.message p {
+				margin: 0;
+			}
+			.tool {
+				margin-top: var(--s3);
+				background: var(--muted);
+				border: var(--border-size) solid var(--border);
+				border-radius: var(--r1);
+				padding: var(--s3);
+			}
+			.tool header {
+				display: flex;
+				justify-content: space-between;
+				gap: var(--s3);
+				font-weight: 600;
+			}
+			.tool pre {
+				margin: var(--s2) 0 0;
+				font: var(--sm) var(--mono);
+				white-space: pre-wrap;
+				color: var(--text-muted);
+			}
+			.request {
+				width: 100%;
+				max-width: var(--message);
+				background: var(--warning-muted);
+				border: var(--border-size) solid var(--warning);
+				border-radius: var(--r2);
+				padding: var(--s4);
+			}
+			.request h2 {
+				margin: 0 0 var(--s2);
+				font-size: var(--md);
+			}
+			.request-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: var(--s2);
+				margin-top: var(--s3);
+			}
+			.composer {
+				background: var(--surface);
+				border-top: var(--border-size) solid var(--border);
+				padding: var(--s3) var(--s5) var(--s4);
+				box-shadow: var(--shadow);
+			}
+			.composer label {
+				display: block;
+				font-size: var(--sm);
+				font-weight: 600;
+				margin-bottom: var(--s2);
+			}
+			.compose-row {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				gap: var(--s2);
+				align-items: end;
+			}
+			textarea {
+				width: 100%;
+				resize: vertical;
+				border: var(--border-size) solid var(--border);
+				border-radius: var(--r1);
+				background: var(--surface);
+				color: var(--text);
+				padding: var(--s3);
+			}
+			.mobile-nav {
+				display: none;
+			}
+			@media (max-width: 700px) {
+				.shell {
+					display: block;
+				}
+				.rail {
+					display: none;
+				}
+				.main {
+					height: calc(100vh - var(--control) - env(safe-area-inset-bottom));
+					min-height: 0;
+					grid-template-rows: auto minmax(0, 1fr) auto;
+				}
+				.topbar,
+				.timeline,
+				.composer {
+					padding-left: var(--s4);
+					padding-right: var(--s4);
+				}
+				.timeline {
+					overflow: auto;
+				}
+				.compose-row {
+					grid-template-columns: 1fr;
+				}
+				.mobile-nav {
+					position: fixed;
+					inset: auto 0 0;
+					display: grid;
+					grid-template-columns: repeat(4, 1fr);
+					background: var(--surface);
+					border-top: var(--border-size) solid var(--border);
+					padding-bottom: env(safe-area-inset-bottom);
+				}
+				.mobile-nav a {
+					min-height: var(--control);
+					display: grid;
+					place-items: center;
+					color: var(--text-muted);
+					text-decoration: none;
+					font-size: var(--xs);
+				}
+				.mobile-nav a[aria-current='page'] {
+					color: var(--accent-strong);
+					font-weight: 700;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="shell">
+			<aside class="rail">
+				<div>
+					<div class="brand">Home dashboard</div>
+					<div class="connection">Hermes connected</div>
+				</div>
+				<nav class="primary-nav" aria-label="Primary">
+					<a class="nav-item" aria-current="page" href="#">Chat</a
+					><a class="nav-item" href="#">Calendar</a><a class="nav-item" href="#">Twos</a
+					><a class="nav-item" href="#">Settings</a>
+				</nav>
+				<section>
+					<div class="section-label">Sessions</div>
+					<div class="sessions">
+						<a class="session" aria-current="true" href="#"
+							>Dashboard implementation<small>Streaming now</small></a
+						><a class="session" href="#">Plan weekend tasks<small>Yesterday</small></a>
+					</div>
+				</section>
+				<button type="button">New session</button>
+			</aside>
+			<main class="main">
+				<header class="topbar">
+					<div>
+						<h1>Dashboard implementation</h1>
+						<div class="status">Assistant is using a tool</div>
+					</div>
+					<button type="button">Stop turn</button>
+				</header>
+				<section class="timeline" aria-label="Conversation">
+					<article class="message user">
+						<div class="role">You</div>
+						<p>Check the Hermes adapter tests and fix the reconnect behavior.</p>
+					</article>
+					<article class="message assistant">
+						<div class="role">Hermes</div>
+						<p>I found one reconnect race. I am running the focused server tests now.</p>
+						<section class="tool">
+							<header><span>Run server tests</span><span>Complete</span></header>
+							<pre>
+18 tests passed
+Duration 1.13s</pre>
+						</section>
+					</article>
+					<section class="request" aria-labelledby="approval-title">
+						<h2 id="approval-title">Approval required</h2>
+						<p>Hermes wants to run the production listener check on pi2.</p>
+						<div class="request-actions">
+							<button class="primary" type="button">Allow once</button
+							><button type="button">Always allow</button><button type="button">Deny</button>
+						</div>
+					</section>
+				</section>
+				<form class="composer">
+					<label for="prompt">Message Hermes</label>
+					<div class="compose-row">
+						<textarea id="prompt" rows="2" disabled>
+Answer the approval request before sending another message.</textarea
+						><button class="primary" type="submit" disabled>Send message</button>
+					</div>
+				</form>
+			</main>
+		</div>
+		<nav class="mobile-nav" aria-label="Primary mobile">
+			<a aria-current="page" href="#">Chat</a><a href="#">Calendar</a><a href="#">Twos</a
+			><a href="#">Settings</a>
+		</nav>
+	</body>
+</html>

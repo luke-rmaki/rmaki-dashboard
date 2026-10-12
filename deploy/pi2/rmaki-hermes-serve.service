@@ -1,0 +1,26 @@
+[Unit]
+Description=Hermes TUI Gateway for RMAKI Home Dashboard
+Wants=network-online.target
+After=network-online.target hermes-gateway.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/luke/.hermes
+EnvironmentFile=/home/luke/.config/rmaki-hermes/serve.env
+Environment=HERMES_HOME=/home/luke/.hermes
+ExecStart=/home/luke/.hermes/hermes-agent/.hermes/bin/hermes serve --host 127.0.0.1 --port 9119 --skip-build
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=read-only
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ReadWritePaths=/home/luke/.hermes
+UMask=0077
+
+[Install]
+WantedBy=default.target

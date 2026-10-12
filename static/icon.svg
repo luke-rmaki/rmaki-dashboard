@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Home Dashboard</title>
+  <rect width="512" height="512" rx="96" fill="#0b6bcb"/>
+  <path d="M112 242 256 120l144 122v150H112Z" fill="#ffffff"/>
+  <path d="M170 266h68v52h-68Zm104 0h68v52h-68Zm-104 76h68v50h-68Zm104 0h68v50h-68Z" fill="#0b6bcb"/>
+</svg>

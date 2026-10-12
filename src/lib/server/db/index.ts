@@ -1,10 +1,5 @@
-import { drizzle } from 'drizzle-orm/node-sqlite';
-import { DatabaseSync } from 'node:sqlite';
-import * as schema from './schema';
-import { DATABASE_URL } from '$app/env/private';
+import { server_config } from '../runtime';
+import { create_database } from './connection';
 
-if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
-
-const client = new DatabaseSync(DATABASE_URL);
-
-export const db = drizzle(client, { schema });
+export const database = create_database(server_config.database_url);
+export const db = database.db;

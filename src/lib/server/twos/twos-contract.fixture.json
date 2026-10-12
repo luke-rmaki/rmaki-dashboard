@@ -1,0 +1,55 @@
+{
+	"tested_on": "2026-10-08",
+	"transport": "mcp",
+	"namespace": "mcp__twos",
+	"required_scopes": ["read:lists", "write:lists", "read:things", "write:things"],
+	"pagination": {
+		"page_origin": 0,
+		"page_size": 50,
+		"has_more": true
+	},
+	"read_operations": [
+		"list_lists",
+		"get_list",
+		"list_things",
+		"get_thing",
+		"list_reminders",
+		"search"
+	],
+	"mvp_mutations": ["create_thing", "update_thing", "set_reminder", "remove_reminder"],
+	"prohibited_mutations": ["delete_thing", "delete_things", "delete_list"],
+	"list_fields": [
+		"archived",
+		"created",
+		"emoji",
+		"favorited",
+		"id",
+		"sort",
+		"title",
+		"today",
+		"updated"
+	],
+	"thing_fields": [
+		"canceled",
+		"completed",
+		"created",
+		"favorited",
+		"id",
+		"list_id",
+		"list_ref",
+		"note",
+		"tags",
+		"text",
+		"type",
+		"updated",
+		"url"
+	],
+	"conflict_model": {
+		"atomic_compare_and_set": false,
+		"etag": false,
+		"revision": false,
+		"idempotency_key": false,
+		"client_preflight_field": "updated",
+		"ambiguous_timeout_requires_reconciliation": true
+	}
+}
