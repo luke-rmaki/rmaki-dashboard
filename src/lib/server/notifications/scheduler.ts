@@ -1,7 +1,10 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { Diagnostics } from '../diagnostics';
-import type { GatewayEvent } from '../hermes/gateway';
+import { event_start } from './date-utils/event-start';
+import { reminder_date } from './date-utils/reminder-date';
 import type { NotificationService, NotificationTrigger } from './service';
+
+export { hermes_notification_trigger } from './hermes-notification-trigger';
 
 export type NotificationSource = {
 	evaluate(now: Date): Promise<NotificationTrigger[]>;
@@ -125,37 +128,4 @@ export class NotificationScheduler {
 		);
 		return result;
 	}
-}
-
-export function hermes_notification_trigger(event: GatewayEvent): NotificationTrigger | undefined {
-	if (event.type !== 'message.complete' && event.type !== 'request.opened') return undefined;
-	if (event.type === 'message.complete' && event.payload.role === 'user') return undefined;
-	const digest = createHash('sha256')
-		.update(canonical_json({ type: event.type, payload: event.payload }))
-		.digest('hex')
-		.slice(0, 24);
-	return { id: `hermes:${event.type}:${digest}`, category: 'hermes', route: '/' };
-}
-
-function event_start(value: string, all_day: boolean): Date {
-	return new Date(all_day && !value.includes('T') ? `${value}T00:00:00` : value);
-}
-
-function reminder_date(payload: unknown): Date | undefined {
-	if (!payload || typeof payload !== 'object' || !('date' in payload)) return undefined;
-	const value = payload.date;
-	if (typeof value !== 'string') return undefined;
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? undefined : date;
-}
-
-function canonical_json(value: unknown): string {
-	if (Array.isArray(value)) return `[${value.map(canonical_json).join(',')}]`;
-	if (value && typeof value === 'object') {
-		return `{${Object.entries(value)
-			.sort(([left], [right]) => left.localeCompare(right))
-			.map(([key, entry]) => `${JSON.stringify(key)}:${canonical_json(entry)}`)
-			.join(',')}}`;
-	}
-	return JSON.stringify(value);
 }

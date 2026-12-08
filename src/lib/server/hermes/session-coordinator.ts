@@ -1,5 +1,7 @@
 import type { HermesBridge } from './bridge';
 import type { GatewayEvent } from './gateway';
+import { contains_row_id } from './recovery/contains-row-id';
+import { gateway_events_from } from './recovery/gateway-events-from';
 
 type SessionCursor = {
 	replay_epoch: string;
@@ -14,32 +16,6 @@ type RecoveryResult = {
 };
 
 type AdmissionProof = { kind: 'row'; row_id: number } | { kind: 'unproven'; nonce: string };
-
-function contains_row_id(value: unknown, row_id: number): boolean {
-	if (Array.isArray(value)) return value.some((entry) => contains_row_id(entry, row_id));
-	if (!value || typeof value !== 'object') return false;
-	for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
-		if ((key === 'row_id' || key === 'user_row_id') && entry === row_id) return true;
-		if (contains_row_id(entry, row_id)) return true;
-	}
-	return false;
-}
-
-function gateway_events_from(value: unknown): GatewayEvent[] {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
-	const events = (value as Record<string, unknown>).events;
-	if (!Array.isArray(events)) return [];
-	return events.filter((entry): entry is GatewayEvent => {
-		if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
-		const candidate = entry as Record<string, unknown>;
-		return (
-			typeof candidate.type === 'string' &&
-			Boolean(candidate.payload) &&
-			typeof candidate.payload === 'object' &&
-			!Array.isArray(candidate.payload)
-		);
-	});
-}
 
 export class SessionCoordinator {
 	readonly #active_sessions = new Map<string, AdmissionProof>();

@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
+	import { range_end } from '../../lib/client/calendar/range-end';
+	import { range_label } from '../../lib/client/calendar/range-label';
+	import { start_of_day } from '../../lib/client/calendar/start-of-day';
 	import CalendarView from '#lib/components/calendar/CalendarView.svelte';
 	import type { CalendarViewEvent } from '../../lib/components/calendar/types';
 	import {
@@ -23,32 +26,11 @@
 	let fetched_at = $state<string | undefined>();
 	let integration_cache: IntegrationCache | undefined;
 
-	function start_of_day(value: Date): SvelteDate {
-		const result = new SvelteDate(value);
-		result.setHours(0, 0, 0, 0);
-		return result;
-	}
-
-	function range_end(): SvelteDate {
-		const result = new SvelteDate(range_start);
-		result.setDate(result.getDate() + 7);
-		return result;
-	}
-
-	function range_label(): string {
-		const formatter = new Intl.DateTimeFormat(undefined, {
-			month: 'short',
-			day: 'numeric',
-			year: 'numeric'
-		});
-		return `${formatter.format(range_start)} - ${formatter.format(new SvelteDate(range_end().getTime() - 1))}`;
-	}
-
 	async function load_events(): Promise<void> {
 		status = 'loading';
 		const query = new URLSearchParams({
 			start: range_start.toISOString(),
-			end: range_end().toISOString()
+			end: range_end(range_start).toISOString()
 		});
 		const snapshot_key = `calendar:${query}`;
 		try {
@@ -115,7 +97,7 @@
 	{status}
 	{freshness_status}
 	{fetched_at}
-	range_label={range_label()}
+	range_label={range_label(range_start, range_end(range_start))}
 	on_navigate={navigate}
 	on_retry={load_events}
 />

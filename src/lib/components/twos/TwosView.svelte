@@ -1,5 +1,7 @@
 <script lang="ts">
 	import AppShell from '../shell/AppShell.svelte';
+	import { freshness_label } from './freshness-label';
+	import { state_label } from './state-label';
 	import type { TwosMutationPresentation, TwosViewTask } from './types';
 
 	type Props = {
@@ -23,23 +25,6 @@
 		on_retry = () => undefined,
 		on_reload = () => undefined
 	}: Props = $props();
-
-	function freshness_label(value: string | undefined): string {
-		if (!value) return 'an earlier refresh';
-		return new Intl.DateTimeFormat(undefined, {
-			month: 'short',
-			day: 'numeric',
-			hour: 'numeric',
-			minute: '2-digit'
-		}).format(new Date(value));
-	}
-
-	function state_label(state: TwosMutationPresentation): string {
-		if (state.status === 'pending') return 'Pending';
-		if (state.status === 'confirmed') return 'Synced';
-		if (state.status === 'conflict') return state.message ?? 'Changed in Twos';
-		return state.message ?? 'Not synchronized';
-	}
 </script>
 
 <AppShell active_route="twos">

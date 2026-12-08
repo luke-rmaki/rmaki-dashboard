@@ -1,7 +1,9 @@
 # src/lib/components/chat
 
-| File                           | Purpose                                                                                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ChatDashboard.svelte`         | Renders tokenized phone/tablet chat shell with separate message, tool, status, request, command, and subagent states. See change: `hermes-dashboard-mvp`.                           |
-| `ChatDashboard.svelte.spec.ts` | Verifies streamed/tool/request/subagent presentations, action callbacks, submission lock, and no horizontal overflow at phone/tablet viewports. See change: `hermes-dashboard-mvp`. |
-| `types.ts`                     | Defines browser-safe session, connection, run, and discriminated timeline presentation types. See change: `hermes-dashboard-mvp`.                                                   |
+| File                           | Purpose                                                                                                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ChatDashboard.svelte`         | Renders tokenized phone/tablet chat shell with separate message, tool, status, request, command, and subagent states; retains prompt submission handler. See changes: `hermes-dashboard-mvp`, `extract-production-functions`. |
+| `ChatDashboard.svelte.spec.ts` | Verifies streamed/tool/request/subagent presentations, action callbacks, submission lock, and no horizontal overflow at phone/tablet viewports. See change: `hermes-dashboard-mvp`.                                           |
+| `status-text.spec.ts`          | Verifies connection-first chat derived status labels across run states. See change: `extract-production-functions`.                                                                                                           |
+| `status-text.ts`               | Derives ChatDashboard status label from explicit connection and run states through `status_text`. See change: `extract-production-functions`.                                                                                 |
+| `types.ts`                     | Defines browser-safe session, connection, run, and discriminated timeline presentation types. See change: `hermes-dashboard-mvp`.                                                                                             |

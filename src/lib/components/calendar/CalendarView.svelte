@@ -1,5 +1,8 @@
 <script lang="ts">
 	import AppShell from '../shell/AppShell.svelte';
+	import { event_day } from './event-day';
+	import { event_time } from './event-time';
+	import { fetched_label } from './fetched-label';
 	import type { CalendarViewEvent } from './types';
 
 	type Props = {
@@ -21,33 +24,6 @@
 		on_navigate = () => undefined,
 		on_retry = () => undefined
 	}: Props = $props();
-
-	function event_day(event: CalendarViewEvent): string {
-		const date = event.all_day ? new Date(`${event.start}T00:00:00`) : new Date(event.start);
-		return new Intl.DateTimeFormat(undefined, {
-			weekday: 'short',
-			month: 'short',
-			day: 'numeric'
-		}).format(date);
-	}
-
-	function event_time(event: CalendarViewEvent): string {
-		if (event.all_day) return 'All day';
-		return new Intl.DateTimeFormat(undefined, {
-			hour: 'numeric',
-			minute: '2-digit'
-		}).format(new Date(event.start));
-	}
-
-	function fetched_label(value: string | undefined): string {
-		if (!value) return 'an earlier refresh';
-		return new Intl.DateTimeFormat(undefined, {
-			month: 'short',
-			day: 'numeric',
-			hour: 'numeric',
-			minute: '2-digit'
-		}).format(new Date(value));
-	}
 </script>
 
 <AppShell active_route="calendar">

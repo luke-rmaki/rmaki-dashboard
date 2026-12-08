@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import ChatDashboard from '#lib/components/chat/ChatDashboard.svelte';
+	import { applies_to_selected_session } from '../lib/client/hermes/applies-to-selected-session';
+	import { as_record, type JsonRecord } from '../lib/client/hermes/as-record';
+	import { hermes_action } from '../lib/client/hermes/hermes-action';
+	import { normalize_history } from '../lib/client/hermes/normalize-history';
+	import { normalize_sessions } from '../lib/client/hermes/normalize-sessions';
+	import { replace_or_append } from '../lib/client/hermes/replace-or-append';
+	import { request_options } from '../lib/client/hermes/request-options';
+	import { text_value } from '../lib/client/hermes/text-value';
 	import type {
 		ChatConnectionState,
 		ChatRunState,
@@ -8,129 +16,12 @@
 		HermesSessionSummary
 	} from '../lib/components/chat/types';
 
-	type JsonRecord = Record<string, unknown>;
-
 	let sessions = $state<HermesSessionSummary[]>([]);
 	let selected_session_id = $state<string>();
 	let connection_state = $state<ChatConnectionState>('connecting');
 	let run_state = $state<ChatRunState>('idle');
 	let timeline = $state<ChatTimelineItem[]>([]);
 	let commands = $state<string[]>([]);
-
-	function as_record(value: unknown): JsonRecord {
-		return value && typeof value === 'object' && !Array.isArray(value) ? (value as JsonRecord) : {};
-	}
-
-	function text_value(value: unknown, fallback = ''): string {
-		return typeof value === 'string' ? value : fallback;
-	}
-
-	async function hermes_action(action: JsonRecord): Promise<unknown> {
-		const response = await fetch('/api/hermes/actions', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify(action)
-		});
-		const body = as_record(await response.json());
-		if (!response.ok) {
-			const error = as_record(body.error);
-			throw new Error(text_value(error.message, 'Hermes action failed'));
-		}
-		return body.result;
-	}
-
-	function normalize_sessions(value: unknown): HermesSessionSummary[] {
-		const result = as_record(value);
-		const raw_sessions = Array.isArray(value)
-			? value
-			: Array.isArray(result.sessions)
-				? result.sessions
-				: [];
-		return raw_sessions.flatMap((entry) => {
-			const session = as_record(entry);
-			const id = text_value(session.id, text_value(session.session_id));
-			if (!id) return [];
-			const raw_status = text_value(session.status, 'idle');
-			const status: HermesSessionSummary['status'] =
-				raw_status === 'streaming' || raw_status === 'running'
-					? 'streaming'
-					: raw_status === 'waiting'
-						? 'waiting'
-						: raw_status === 'failed'
-							? 'failed'
-							: 'idle';
-			return [
-				{
-					id,
-					title: text_value(session.title, 'Untitled session'),
-					status,
-					detail: status === 'streaming' ? 'Streaming now' : text_value(session.detail, 'Ready')
-				}
-			];
-		});
-	}
-
-	function normalize_history(value: unknown): ChatTimelineItem[] {
-		const result = as_record(value);
-		const raw_messages = Array.isArray(result.messages)
-			? result.messages
-			: Array.isArray(result.history)
-				? result.history
-				: [];
-		return raw_messages.flatMap((entry, index) => {
-			const message = as_record(entry);
-			const role = text_value(message.role);
-			const text = text_value(message.text, text_value(message.content));
-			if (!text || (role !== 'user' && role !== 'assistant')) return [];
-			return [
-				{
-					id: text_value(message.id, `history-${index}`),
-					kind: role,
-					text
-				} as ChatTimelineItem
-			];
-		});
-	}
-
-	function replace_or_append(item: ChatTimelineItem): void {
-		const existing_index = timeline.findIndex((existing_item) => existing_item.id === item.id);
-		if (existing_index === -1) timeline = [...timeline, item];
-		else
-			timeline = timeline.map((existing_item, index) =>
-				index === existing_index ? item : existing_item
-			);
-	}
-
-	function applies_to_selected_session(payload: JsonRecord): boolean {
-		const event_session_id = text_value(payload.session_id);
-		return !event_session_id || event_session_id === selected_session_id;
-	}
-
-	function request_options(payload: JsonRecord, request_type: 'approval' | 'clarification') {
-		if (Array.isArray(payload.options)) {
-			return payload.options.flatMap((entry, index) => {
-				if (typeof entry === 'string')
-					return [{ value: entry, label: entry, primary: index === 0 }];
-				const option = as_record(entry);
-				const value = text_value(option.value);
-				if (!value) return [];
-				return [
-					{
-						value,
-						label: text_value(option.label, value),
-						primary: option.primary === true || index === 0
-					}
-				];
-			});
-		}
-		return request_type === 'approval'
-			? [
-					{ value: 'once', label: 'Allow once', primary: true },
-					{ value: 'always', label: 'Always allow' },
-					{ value: 'deny', label: 'Deny' }
-				]
-			: [{ value: 'continue', label: 'Continue', primary: true }];
-	}
 
 	function handle_gateway_event(type: string, payload: JsonRecord): void {
 		if (type === 'gateway.connection') {
@@ -156,13 +47,13 @@
 			];
 			return;
 		}
-		if (!applies_to_selected_session(payload)) return;
+		if (!applies_to_selected_session(payload, selected_session_id)) return;
 
 		if (type === 'message.delta') {
 			const id = text_value(payload.message_id, text_value(payload.turn_id, 'active-assistant'));
 			const existing = timeline.find((item) => item.id === id && item.kind === 'assistant');
 			const text = text_value(payload.text, text_value(payload.delta));
-			replace_or_append({
+			timeline = replace_or_append(timeline, {
 				id,
 				kind: 'assistant',
 				text: existing && existing.kind === 'assistant' ? `${existing.text}${text}` : text,
@@ -174,7 +65,7 @@
 		if (type === 'message.complete') {
 			const id = text_value(payload.message_id, text_value(payload.turn_id, 'active-assistant'));
 			const existing = timeline.find((item) => item.id === id && item.kind === 'assistant');
-			replace_or_append({
+			timeline = replace_or_append(timeline, {
 				id,
 				kind: 'assistant',
 				text: text_value(
@@ -189,7 +80,7 @@
 		if (type.startsWith('tool.')) {
 			const status =
 				type === 'tool.complete' ? 'complete' : type === 'tool.start' ? 'starting' : 'generating';
-			replace_or_append({
+			timeline = replace_or_append(timeline, {
 				id: text_value(payload.tool_call_id, text_value(payload.id, crypto.randomUUID())),
 				kind: 'tool',
 				name: text_value(payload.name, 'Hermes tool'),
@@ -204,7 +95,7 @@
 					? 'clarification'
 					: 'approval';
 			const id = text_value(payload.request_id, text_value(payload.id, crypto.randomUUID()));
-			replace_or_append({
+			timeline = replace_or_append(timeline, {
 				id,
 				kind: 'request',
 				request_type,
@@ -231,7 +122,7 @@
 				: type.endsWith('failed')
 					? 'failed'
 					: 'running';
-			replace_or_append({
+			timeline = replace_or_append(timeline, {
 				id: text_value(payload.subagent_id, text_value(payload.id, crypto.randomUUID())),
 				kind: 'subagent',
 				name: text_value(payload.name, 'Delegated task'),

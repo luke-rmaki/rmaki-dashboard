@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AppShell from '../shell/AppShell.svelte';
+	import { status_text as derive_status_text } from './status-text';
 	import type {
 		ChatConnectionState,
 		ChatRunState,
@@ -53,14 +54,7 @@
 	let composer_disabled = $derived(
 		!selected_session || connection_state !== 'connected' || run_state !== 'idle'
 	);
-	let status_text = $derived.by(() => {
-		if (connection_state === 'connecting') return 'Connecting to Hermes';
-		if (connection_state === 'disconnected') return 'Hermes disconnected';
-		if (run_state === 'waiting_request') return 'Hermes needs your response';
-		if (run_state === 'uncertain') return 'Turn outcome needs reconciliation';
-		if (run_state === 'active') return 'Hermes is working';
-		return 'Ready';
-	});
+	let status_text = $derived(derive_status_text(connection_state, run_state));
 
 	function submit_prompt(event: SubmitEvent) {
 		event.preventDefault();

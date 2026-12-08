@@ -10,6 +10,7 @@
 		type TwosMutationQueue
 	} from '../../lib/client/twos/queue';
 	import { TwosRetryCoordinator } from '../../lib/client/twos/retry-coordinator';
+	import { send_mutation } from '../../lib/client/twos/send-mutation';
 	import {
 		open_integration_cache,
 		type IntegrationCache
@@ -110,27 +111,6 @@
 			created_at: new Date().toISOString()
 		};
 		if (retry_coordinator) void retry_coordinator.enqueue(mutation);
-	}
-
-	async function send_mutation(mutation: QueuedTwosMutation) {
-		const response = await fetch('/api/twos', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({
-				id: mutation.id,
-				operation: mutation.operation,
-				...(mutation.thing_id ? { thing_id: mutation.thing_id } : {}),
-				...(mutation.list_id ? { list_id: mutation.list_id } : {}),
-				...(mutation.expected_updated ? { expected_updated: mutation.expected_updated } : {}),
-				payload: mutation.payload
-			})
-		});
-		if (response.status >= 500) throw new Error('Twos is unavailable');
-		const result = (await response.json()) as {
-			outcome?: 'confirmed' | 'conflict' | 'failed' | 'unresolved';
-		};
-		if (!result.outcome) throw new Error('Twos returned an invalid mutation response');
-		return { outcome: result.outcome };
 	}
 
 	async function retry(task_id: string): Promise<void> {
