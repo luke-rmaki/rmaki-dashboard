@@ -14,20 +14,22 @@ This record is required before completing OpenSpec task 8.5. Test one installed 
 
 ## Android record
 
-| Field                                       | Result |
-| ------------------------------------------- | ------ |
-| Device / Android version                    | Pixel 6 Pro / Android 17 |
-| Browser / PWA host version                  | Firefox installed PWA |
-| Installed standalone                        | Yes |
-| Permission prompt result                    | Granted |
-| Subscription status                         | Active |
-| Visible notification received               | Yes — generic Hermes update |
-| Notification route opened                   | Yes — Chat (`/`) |
-| Opt-out prevented delivery                  | Yes — Calendar category skipped server-side; no device notification |
+| Field                                       | Result                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| Device / Android version                    | Pixel 6 Pro / Android 17                                             |
+| Browser / PWA host version                  | Firefox installed PWA                                                |
+| Installed standalone                        | Yes                                                                  |
+| Permission prompt result                    | Granted                                                              |
+| Subscription status                         | Active                                                               |
+| Visible notification received               | Yes — generic Hermes update                                          |
+| Notification route opened                   | Yes — Chat (`/`)                                                     |
+| Opt-out prevented delivery                  | Yes — Calendar category skipped server-side; no device notification  |
 | Offline Twos result after foreground/resume | Pending while offline, then synchronized after connectivity returned |
-| Notes / failures                            | None observed |
+| Notes / failures                            | None observed                                                        |
 
 ## iOS record
+
+Deferred on 2026-12-08: no iOS test device is available. This is not an iOS pass; OpenSpec task 8.5 remains open.
 
 | Field                                       | Result |
 | ------------------------------------------- | ------ |
