@@ -1,7 +1,8 @@
 [Unit]
 Description=RMAKI Home Dashboard
-Wants=network-online.target rmaki-hermes-serve.service
-After=network-online.target rmaki-hermes-serve.service
+# On pi2 the system manager owns hermes-gateway.service; do not start a second gateway.
+Wants=network-online.target
+After=network-online.target
 
 [Service]
 Type=simple

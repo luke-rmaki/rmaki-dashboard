@@ -4,7 +4,7 @@
 
 `home.rmaki.tech` is an exact DNS-only Cloudflare A record for pi2's Tailscale IPv4. App Platform Caddy terminates HTTPS on that address and reverse-proxies only to the dashboard at `127.0.0.1:4173`.
 
-The dashboard is a user service named `rmaki-dashboard.service`. It requires `rmaki-hermes-serve.service`, which owns the Hermes TUI Gateway at `127.0.0.1:9119`. The dashboard and Hermes must never bind a Tailscale, LAN, or wildcard listener. The Calendar/Twos tool host is stdio-only.
+The dashboard runs as the user unit `rmaki-dashboard.service`. On `pi2`, the separate system unit `hermes-gateway.service` owns `127.0.0.1:9119`. Do not start the legacy `rmaki-hermes-serve.service` user unit alongside it. The dashboard and Hermes must never bind a Tailscale, LAN, or wildcard listener. The Calendar/Twos tool host is stdio-only.
 
 ## Protected environment
 
@@ -37,10 +37,10 @@ The tunnel binds to `127.0.0.1:19119` by default. Verify `ss -ltnp` shows no non
 
 ## Release and startup
 
-The staging tree is `/home/luke/Projects/rmaki-dashboard`. A release is a copied, built staging tree below `/home/luke/Projects/rmaki-dashboard-releases`. The service reads the stable `/home/luke/Projects/rmaki-dashboard-current` symlink; the prior target is retained at `/home/luke/Projects/rmaki-dashboard-previous`.
+The default staging tree is `/home/luke/Projects/rmaki-dashboard`. To stage without modifying that tree, use a fresh directory and set `RMAKI_STAGING_ROOT` to its absolute path when running `release.sh`. A release is a copied, built staging tree below `/home/luke/Projects/rmaki-dashboard-releases`. The service reads the stable `/home/luke/Projects/rmaki-dashboard-current` symlink; the prior target is retained at `/home/luke/Projects/rmaki-dashboard-previous`.
 
 1. Sync source to staging without `.env`, SQLite state, build output, or dependencies.
-2. On pi2, install dependencies, build, and apply reviewed Drizzle migrations from staging with `node --env-file=/home/luke/.config/rmaki-dashboard/dashboard.env`.
+2. On pi2, install dependencies and build from staging with `node --env-file=/home/luke/.config/rmaki-dashboard/dashboard.env`. Take a verified SQLite backup before activation. Apply reviewed Drizzle migrations only when the release changes the schema.
 3. Activate the verified artifact:
 
    ```sh
@@ -51,7 +51,9 @@ The staging tree is `/home/luke/Projects/rmaki-dashboard`. A release is a copied
 4. Verify services and boundary:
 
    ```sh
-   systemctl --user is-active rmaki-hermes-serve.service rmaki-dashboard.service
+   systemctl --user is-active rmaki-dashboard.service
+   systemctl is-active hermes-gateway.service
+   curl --fail http://127.0.0.1:9119/api/health
    curl --fail -H 'Host: home.rmaki.tech' http://127.0.0.1:4173/health
    ss -ltnp | grep -E '127\.0\.0\.1:(4173|9119)'
    ```
@@ -82,7 +84,7 @@ Use [device-pwa-validation.md](device-pwa-validation.md) for the required Androi
 ## Incident checks
 
 - **Dashboard unavailable:** check `systemctl --user status rmaki-dashboard.service`, `/health`, the `current` release target, and loopback port 4173. Use the release rollback only after compatibility review.
-- **Hermes unavailable:** check `rmaki-hermes-serve.service`, `http://127.0.0.1:9119/api/health`, and port 9119. The dashboard must show a recoverable connection state; do not widen the listener.
+- **Hermes unavailable:** check the system unit `hermes-gateway.service`, `http://127.0.0.1:9119/api/health`, and port 9119. The dashboard must show a recoverable connection state; do not widen the listener.
 - **Calendar or Twos unavailable:** verify the dashboard exposes stale/unavailable status; check only allowlisted diagnostic event names and upstream credential validity. Do not print provider responses or credentials.
 - **Twos queue conflict/failure:** retain the queued mutation and resolve or retry visibly; do not claim confirmation before Twos confirms it.
 - **Push failure:** invalid subscriptions become disabled. Re-enable from the device only after checking device/browser support and permissions.
