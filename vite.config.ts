@@ -6,6 +6,23 @@ import { sveltekit } from '@sveltejs/kit/vite';
 export default defineConfig({
 	plugins: [
 		sveltekit({
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'base-uri': ['self'],
+					'connect-src': ['self'],
+					'font-src': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none'],
+					'img-src': ['self', 'data:'],
+					'manifest-src': ['self'],
+					'object-src': ['none'],
+					'script-src': ['self'],
+					'style-src': ['self'],
+					'worker-src': ['self']
+				}
+			},
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) =>
@@ -24,7 +41,20 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
-						instances: [{ browser: 'chromium', headless: true }]
+						instances: [
+							{
+								browser: 'chromium',
+								name: 'phone',
+								headless: true,
+								viewport: { width: 375, height: 812 }
+							},
+							{
+								browser: 'chromium',
+								name: 'tablet',
+								headless: true,
+								viewport: { width: 768, height: 1024 }
+							}
+						]
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
 					exclude: ['src/lib/server/**']

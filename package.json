@@ -6,14 +6,17 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"build:tools": "vite build --config vite.tools.config.ts",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:tokens": "node --test scripts/check-css-tokens.spec.mjs && node scripts/check-css-tokens.mjs",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "prettier --check . && eslint .",
+		"lint": "pnpm check:tokens && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
+		"test:pwa-offline": "node scripts/pwa-offline-test.mjs",
 		"db:push": "drizzle-kit push",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
@@ -24,13 +27,16 @@
 		"@sveltejs/adapter-node": "^6.0.0",
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@types/better-sqlite3": "^9.6.0",
 		"@types/node": "^24",
+		"@types/web-push": "^3.6.4",
+		"@types/ws": "^8.18.2",
 		"@vitest/browser-playwright": "^4.1.8",
 		"drizzle-kit": "^0.31.10",
-		"drizzle-orm": "^0.45.2",
 		"eslint": "^10.4.1",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.19.0",
+		"fake-indexeddb": "^6.2.5",
 		"globals": "^17.6.0",
 		"playwright": "^1.60.0",
 		"prettier": "^3.8.3",
@@ -46,5 +52,15 @@
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.32.1",
+		"better-sqlite3": "^13.0.3",
+		"drizzle-orm": "^0.45.2",
+		"google-auth-library": "^11.1.0",
+		"idb": "^8.0.4",
+		"web-push": "^3.6.7",
+		"ws": "^8.22.0",
+		"zod": "^4.6.5"
 	}
 }

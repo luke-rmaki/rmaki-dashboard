@@ -5,6 +5,9 @@ yarn.lock
 bun.lock
 bun.lockb
 
+# Generated runtime state
+/.pi/dashboard/kb/
+
 # Miscellaneous
 /static/
 /drizzle/

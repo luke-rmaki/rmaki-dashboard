@@ -1,0 +1,11 @@
+# src/lib/server/db
+
+| File                   | Purpose                                                                                                                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `connection.ts`        | Creates SQLite/Drizzle connections with foreign keys, busy timeout, normal sync, and WAL for file databases. See change: `hermes-dashboard-mvp`.                                                                        |
+| `index.ts`             | Opens configured production SQLite connection and exports typed Drizzle `db`. See change: `hermes-dashboard-mvp`.                                                                                                       |
+| `migration.spec.ts`    | Verifies initial generated migration creates all MVP tables and remains repeatable. See change: `hermes-dashboard-mvp`.                                                                                                 |
+| `repositories.spec.ts` | Verifies snapshots, Twos state transitions, idempotent receipts, push subscriptions, operational state, and pragmas. See change: `hermes-dashboard-mvp`.                                                                |
+| `repositories.ts`      | Provides typed repositories for integration snapshots, Twos operations/pending depth, receipts, subscription status/preferences/delivery timestamps, and operational trigger state. See change: `hermes-dashboard-mvp`. |
+| `schema.spec.ts`       | Confirms database remains limited to MVP integration and operational tables. See change: `hermes-dashboard-mvp`.                                                                                                        |
+| `schema.ts`            | Declares Calendar/Twos cache, mutation receipt, push subscription, and operational Drizzle tables and indexes. See change: `hermes-dashboard-mvp`.                                                                      |

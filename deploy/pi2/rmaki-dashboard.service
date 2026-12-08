@@ -1,0 +1,29 @@
+[Unit]
+Description=RMAKI Home Dashboard
+Wants=network-online.target rmaki-hermes-serve.service
+After=network-online.target rmaki-hermes-serve.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/luke/Projects/rmaki-dashboard-current
+EnvironmentFile=/home/luke/.config/rmaki-dashboard/dashboard.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4173
+Environment=ORIGIN=https://home.rmaki.tech
+ExecStart=/home/luke/.local/share/node-v24.16.0/bin/node /home/luke/Projects/rmaki-dashboard-current/build
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=read-only
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ReadWritePaths=/home/luke/.local/state/rmaki-dashboard
+UMask=0077
+
+[Install]
+WantedBy=default.target
